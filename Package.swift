@@ -25,6 +25,9 @@ let package = Package(
         .target(
             name: "openjp2",
             path: "Sources/openjp2",
+            // include/ holds only the public API headers. Pointing publicHeadersPath at
+            // the target root instead would expose every internal header, and those assume
+            // they are included after openjpeg.h rather than standing alone.
             publicHeadersPath: "include",
             cSettings: [.headerSearchPath(".")]),
         .target(

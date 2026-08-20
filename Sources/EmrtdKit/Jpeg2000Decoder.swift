@@ -1,6 +1,10 @@
 import CoreGraphics
 import Foundation
+// Swift Package Manager compiles the codec as its own module; CocoaPods compiles it into
+// this one and exposes the C API through the pod's umbrella header instead.
+#if SWIFT_PACKAGE
 import openjp2
+#endif
 
 // ImageIO decodes most JPEG2000 but has regressed between iOS releases and rejects some
 // encodings outright, so portraits fall back to the reference codec rather than depending

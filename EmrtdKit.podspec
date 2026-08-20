@@ -1,7 +1,7 @@
 Pod::Spec.new do |spec|
 
   spec.name         = "EmrtdKit"
-  spec.version      = "1.0.0"
+  spec.version      = "1.0.1"
   spec.summary      = "Reads the chip in ICAO 9303 travel documents over NFC"
   spec.description  = <<-DESC
                         Reads eMRTD chips — ePassports and electronic identity cards — over
@@ -21,6 +21,13 @@ Pod::Spec.new do |spec|
   spec.source       = { :git => "https://github.com/seamfix/NFCPassportReader.git", :tag => "#{spec.version}" }
 
   spec.source_files  = "Sources/**/*.{swift,c,h}"
+  # include/ duplicates the two public codec headers for Swift Package Manager's module.
+  # CocoaPods compiles the sources directly, so installing both copies would put two files
+  # at the same header path and fail the build.
+  spec.exclude_files = "Sources/openjp2/include/**/*"
+  # Only the codec's public API goes in the umbrella header. The internal headers assume
+  # they are included after openjpeg.h and do not compile standalone.
+  spec.public_header_files = "Sources/openjp2/{openjpeg,opj_config}.h"
 
   spec.swift_version = "5.4"
 
