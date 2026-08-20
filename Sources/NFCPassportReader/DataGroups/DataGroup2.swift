@@ -49,9 +49,17 @@ public class DataGroup2 : DataGroup {
         if imageData.count == 0 {
             return nil
         }
-        
-        let image = UIImage(data:Data(imageData) )
-        return image
+
+        let data = Data(imageData)
+        if let image = UIImage(data: data) {
+            return image
+        }
+        // ImageIO rejects the JPEG2000 features some issuing states use, so decode those
+        // with the reference codec rather than returning no portrait at all.
+        if let decoded = Jpeg2000Decoder.decode(data) {
+            return UIImage(cgImage: decoded)
+        }
+        return nil
     }
 #endif
     
