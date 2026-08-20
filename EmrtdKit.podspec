@@ -1,7 +1,7 @@
 Pod::Spec.new do |spec|
 
   spec.name         = "EmrtdKit"
-  spec.version      = "1.0.0"
+  spec.version      = "1.1.0"
   spec.summary      = "Reads the chip in ICAO 9303 travel documents over NFC"
   spec.description  = <<-DESC
                         Reads eMRTD chips — ePassports and electronic identity cards — over
