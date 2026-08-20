@@ -7,7 +7,7 @@
 //
 
 import SwiftUI
-import NFCPassportReader
+import EmrtdKit
 
 struct StoredPassportView: View {
     @EnvironmentObject var settings: SettingsStore

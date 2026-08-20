@@ -7,7 +7,7 @@
 //
 
 import SwiftUI
-import NFCPassportReader
+import EmrtdKit
 
 struct Item : Identifiable {
     var id = UUID()

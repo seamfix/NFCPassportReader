@@ -3,7 +3,7 @@ import CoreNFC
 import OpenSSL
 import OSLog
 
-@testable import NFCPassportReader
+@testable import EmrtdKit
 
 public func XCTAssertNoThrow<T>(_ expression: @autoclosure () throws -> T, _ message: String = "", file: StaticString = #file, line: UInt = #line, also validateResult: (T) -> Void) {
     func executeAndAssignResult(_ expression: @autoclosure () throws -> T, to: inout T?) rethrows {
@@ -17,7 +17,7 @@ public func XCTAssertNoThrow<T>(_ expression: @autoclosure () throws -> T, _ mes
 }
 
 
-final class NFCPassportReaderTests: XCTestCase {
+final class EmrtdKitTests: XCTestCase {
     let logger = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "tests")
     
     func testBinToHexRep() {

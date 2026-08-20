@@ -7,7 +7,7 @@
 //
 
 import SwiftUI
-import NFCPassportReader
+import EmrtdKit
 
 struct MultipleSelectionRow: View {
     var title: String

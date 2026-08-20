@@ -6,7 +6,7 @@
 //  Copyright © 2019 Andy Qua. All rights reserved.
 //
 
-import NFCPassportReader
+import EmrtdKit
 
 class PassportUtils {
     

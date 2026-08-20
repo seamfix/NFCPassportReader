@@ -1,5 +1,5 @@
 import XCTest
-@testable import NFCPassportReader
+@testable import EmrtdKit
 
 final class Jpeg2000DecoderTests: XCTestCase {
 

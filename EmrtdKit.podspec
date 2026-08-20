@@ -1,8 +1,16 @@
 Pod::Spec.new do |spec|
 
-  spec.name         = "SeamfixNFCPassportReader"
-  spec.version      = "2.3.3-seamfix.2"
-  spec.summary      = "This package handles reading an NFC Enabled passport using iOS 13 CoreNFC APIS"
+  spec.name         = "EmrtdKit"
+  spec.version      = "1.0.0"
+  spec.summary      = "Reads the chip in ICAO 9303 travel documents over NFC"
+  spec.description  = <<-DESC
+                        Reads eMRTD chips — ePassports and electronic identity cards — over
+                        CoreNFC, covering BAC, PACE, Chip Authentication, Active
+                        Authentication and Passive Authentication.
+
+                        Derived from AndyQ/NFCPassportReader 2.3.3 (MIT), with JPEG2000
+                        portrait decoding added for the documents ImageIO cannot decode.
+                      DESC
 
   spec.homepage     = "https://github.com/seamfix/NFCPassportReader"
   spec.license      = "MIT"

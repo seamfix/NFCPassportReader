@@ -9,7 +9,7 @@ import Foundation
 import XCTest
 import OpenSSL
 
-@testable import NFCPassportReader
+@testable import EmrtdKit
 
 
 final class DataGroupParsingTests: XCTestCase {
