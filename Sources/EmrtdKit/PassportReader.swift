@@ -53,6 +53,7 @@ public class PassportReader : NSObject {
     private var skipSecureElements = true
     private var skipCA = false
     private var skipPACE = false
+    private var unprotectedCOM : COM?
     
     // Extended mode is used for reading eMRTD's that support extended length APDUs
     private var useExtendedMode = false
@@ -291,13 +292,22 @@ extension PassportReader {
         
         // If either PACE isn't supported, we failed whilst doing PACE or we didn't even attempt it, then fall back to BAC
         if passport.PACEStatus != .success {
-            do {
-                trackingDelegate?.bacStarted()
-                try await doBACAuthentication(tagReader : tagReader)
-                trackingDelegate?.bacSucceeded()
-            } catch {
-                trackingDelegate?.bacFailed()
-                throw error
+            // Pre-ICAO documents exist whose files carry no access control at all: they have no
+            // EF.CardAccess for PACE and no BAC implementation to authenticate against. Probing
+            // EF.COM in the clear distinguishes those from a document that simply refused our key.
+            // Both PACEStatus and BACStatus stay notDone, so a caller can tell the session was
+            // never bound to the MRZ.
+            if await filesReadableWithoutAccessControl(tagReader: tagReader) {
+                Logger.passportReader.info( "Files readable without access control - continuing unauthenticated" )
+            } else {
+                do {
+                    trackingDelegate?.bacStarted()
+                    try await doBACAuthentication(tagReader : tagReader)
+                    trackingDelegate?.bacSucceeded()
+                } catch {
+                    trackingDelegate?.bacFailed()
+                    throw error
+                }
             }
         }
         
@@ -317,6 +327,21 @@ extension PassportReader {
     }
     
     
+    // Deliberately uses the low level read: readDataGroup(tagReader:dgId:) retries and can
+    // re-establish BAC on error, which is the opposite of what a probe should do. A card that
+    // returns bytes which do not parse as a COM is answering with secure messaging garbage, so
+    // that counts as unreadable and BAC still gets its turn.
+    func filesReadableWithoutAccessControl( tagReader : TagReader ) async -> Bool {
+        do {
+            let data = try await tagReader.readDataGroup(dataGroup: .COM)
+            unprotectedCOM = try DataGroupParser().parseDG(data: data) as? COM
+            return unprotectedCOM != nil
+        } catch {
+            Logger.passportReader.debug( "EF.COM is not readable without access control" )
+            return false
+        }
+    }
+
     func doActiveAuthenticationIfNeccessary( tagReader : TagReader) async throws {
         guard self.passport.activeAuthenticationSupported else {
             return
@@ -353,7 +378,17 @@ extension PassportReader {
 
         self.updateReaderSessionMessage( alertMessage: NFCViewDisplayMessage.readingDataGroupProgress(.COM, 0) )
         
-        if let com = try await readDataGroup(tagReader:tagReader, dgId:.COM) as? COM {
+        // An unauthenticated session already read EF.COM to establish that it could; reuse it
+        // rather than asking the card for the same file twice.
+        let comFile : COM?
+        if let probed = unprotectedCOM {
+            unprotectedCOM = nil
+            comFile = probed
+        } else {
+            comFile = try await readDataGroup(tagReader:tagReader, dgId:.COM) as? COM
+        }
+
+        if let com = comFile {
             self.passport.addDataGroup( .COM, dataGroup:com )
             self.addDatagroupsToRead(com: com, to: &DGsToRead)
         }
